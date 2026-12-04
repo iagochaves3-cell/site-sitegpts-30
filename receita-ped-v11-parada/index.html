@@ -3763,7 +3763,7 @@ footer {
                             '<strong>' + escapeHtml(entry.status) + '</strong>' +
                             '<span>' + escapeHtml(entry.presentation) + '</span>' +
                             '<small>' + escapeHtml(entry.rationale) + '</small>' +
-                            '<a href="https://receita-ped.iagovalmeida.chatgpt.site/'&#32;+&#32;escapeHtml(presentationAudit.source.href)&#32;+&#32;'" target="_blank" rel="noreferrer">' + escapeHtml(presentationAudit.source.label) + ' ↗</a>' +
+                            '<a href="https://receita-ped.iagovalmeida.chatgpt.site/' + escapeHtml(presentationAudit.source.href) + '" target="_blank" rel="noreferrer">' + escapeHtml(presentationAudit.source.label) + ' ↗</a>' +
                             '</div>').join("") +
                         '</aside>';
             }
@@ -3777,7 +3777,7 @@ footer {
                     '</div>' +
                     '<b>' + escapeHtml(item.context) + '</b>' +
                     '<p>' + escapeHtml(item.indication) + '</p>' +
-                    '<a href="https://receita-ped.iagovalmeida.chatgpt.site/'&#32;+&#32;escapeHtml(item.source.href)&#32;+&#32;'" target="_blank" rel="noreferrer">' + escapeHtml(item.source.label) + ' ↗</a>' +
+                    '<a href="https://receita-ped.iagovalmeida.chatgpt.site/' + escapeHtml(item.source.href) + '" target="_blank" rel="noreferrer">' + escapeHtml(item.source.label) + ' ↗</a>' +
                     '</td>' +
                     '<td>' +
                     '<div class="cell-label">Dose e resultado</div>' +
@@ -3811,7 +3811,7 @@ footer {
                 '</div>' +
                 '<b>' + escapeHtml(item.context) + '</b>' +
                 '<p>' + escapeHtml(item.indication) + '</p>' +
-                '<a href="https://receita-ped.iagovalmeida.chatgpt.site/'&#32;+&#32;escapeHtml(item.source.href)&#32;+&#32;'" target="_blank" rel="noreferrer">' + escapeHtml(item.source.label) + ' ↗</a>' +
+                '<a href="https://receita-ped.iagovalmeida.chatgpt.site/' + escapeHtml(item.source.href) + '" target="_blank" rel="noreferrer">' + escapeHtml(item.source.label) + ' ↗</a>' +
                 '</div>' +
                 '<div class="drug-cell drug-cell--calculation" role="cell">' +
                 '<div class="cell-label">Dose e resultado</div>' +
@@ -3977,11 +3977,11 @@ footer {
         return '<h2>Referências de sinais vitais por idade</h2>' +
             '<p><b>Paciente: ' + formatWeight(reference.weight) + ' kg · ' + formatWeight(reference.ageMonths) + ' meses.</b> O peso orienta os cálculos da folha; FC, FR e pressão de referência são selecionadas pela idade.</p>' +
             '<div class="vital-table-scroll">' + emergencyTable(['Idade publicada (RCH)', 'FC (bpm)', 'FR (irpm)', 'PAS (mmHg)'], reference.points.map(p => [p.label, p.heart, p.respiratory, p.systolic].map(escapeHtml))) + '</div>' +
-            '<p>Faixas aceitáveis em crianças doentes; interpretar tendência e contexto clínico. ' + (reference.adjacent ? 'A idade informada fica entre as duas referências mostradas; os valores não foram interpolados.' : 'Referência publicada correspondente à idade informada.') + (reference.ageMonths < 3 ? ' A linha neonatal refere-se exclusivamente ao RN a termo, como comparação; não define uma faixa própria para 1–2 meses ou para prematuros.' : '') + ' <a href="https://receita-ped.iagovalmeida.chatgpt.site/'&#32;+&#32;vitalReferenceSources.rch&#32;+&#32;'">RCH — faixas fisiológicas</a>.</p>' +
+            '<p>Faixas aceitáveis em crianças doentes; interpretar tendência e contexto clínico. ' + (reference.adjacent ? 'A idade informada fica entre as duas referências mostradas; os valores não foram interpolados.' : 'Referência publicada correspondente à idade informada.') + (reference.ageMonths < 3 ? ' A linha neonatal refere-se exclusivamente ao RN a termo, como comparação; não define uma faixa própria para 1–2 meses ou para prematuros.' : '') + ' <a href="https://receita-ped.iagovalmeida.chatgpt.site/' + vitalReferenceSources.rch + '">RCH — faixas fisiológicas</a>.</p>' +
             emergencyTable(['Referência / situação', 'Valor', 'Aplicação e fonte'], [
-                ['Triagem de hipotensão', 'PAS &lt; ' + escapeHtml(new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(reference.hypotension)) + ' mmHg', escapeHtml(reference.hypotensionFormula) + '. Limiar estimado, não é alvo pós-PCR; pressão acima dele não exclui choque. <a href="https://receita-ped.iagovalmeida.chatgpt.site/'&#32;+&#32;vitalReferenceSources.hypotension&#32;+&#32;'">AHA — limiares de PAS</a>.'],
-                ['Temperatura — referência pediátrica geral', '36–37,5 °C', 'Interpretar conforme local de medida e basal. Febre ≥38 °C; temperatura baixa &lt;36 °C. <a href="https://receita-ped.iagovalmeida.chatgpt.site/'&#32;+&#32;vitalReferenceSources.temperature&#32;+&#32;'">RCH — temperatura</a>.'],
-                ['SpO₂ — apenas após retorno da circulação', 'Alvo 94–99%', 'Meta pós-PCR, individualizar conforme doença de base; não é faixa universal de normalidade. <a href="https://receita-ped.iagovalmeida.chatgpt.site/'&#32;+&#32;vitalReferenceSources.aha&#32;+&#32;'">AHA/AAP 2025</a>.']
+                ['Triagem de hipotensão', 'PAS &lt; ' + escapeHtml(new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(reference.hypotension)) + ' mmHg', escapeHtml(reference.hypotensionFormula) + '. Limiar estimado, não é alvo pós-PCR; pressão acima dele não exclui choque. <a href="https://receita-ped.iagovalmeida.chatgpt.site/' + vitalReferenceSources.hypotension + '">AHA — limiares de PAS</a>.'],
+                ['Temperatura — referência pediátrica geral', '36–37,5 °C', 'Interpretar conforme local de medida e basal. Febre ≥38 °C; temperatura baixa &lt;36 °C. <a href="https://receita-ped.iagovalmeida.chatgpt.site/' + vitalReferenceSources.temperature + '">RCH — temperatura</a>.'],
+                ['SpO₂ — apenas após retorno da circulação', 'Alvo 94–99%', 'Meta pós-PCR, individualizar conforme doença de base; não é faixa universal de normalidade. <a href="https://receita-ped.iagovalmeida.chatgpt.site/' + vitalReferenceSources.aha + '">AHA/AAP 2025</a>.']
             ]);
     }
     function renderVitalReferences() {
@@ -4016,13 +4016,13 @@ footer {
         // Expand every disclosure and remove form controls without suppressing its content.
         html = html.replace(/<input\b[^>]*>/g, '').replace(/<details>/g, '<details open>');
         const sources = [];
-        html = html.replace(/<a href="https://receita-ped.iagovalmeida.chatgpt.site/([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (_match, url, label) => {
+        html = html.replace(/<a href="https:\/\/receita-ped\.iagovalmeida\.chatgpt\.site\/([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (_match, url, label) => {
             let index = sources.findIndex(source => source.url === url);
             if (index < 0) {
                 index = sources.length;
                 sources.push({ url, label: label.replace(/<[^>]*>/g, '').replace(/\s*↗\s*$/, '') });
             }
-            return '<a href="https://receita-ped.iagovalmeida.chatgpt.site/'&#32;+&#32;url&#32;+&#32;'">' + label + '</a><sup>[' + (index + 1) + ']</sup>';
+            return '<a href="https://receita-ped.iagovalmeida.chatgpt.site/' + url + '">' + label + '</a><sup>[' + (index + 1) + ']</sup>';
         });
         return html + '<h2>Fontes citadas</h2><ol class="print-sources">' + sources.map(source => '<li>' + source.label + ' — ' + source.url + '</li>').join('') + '</ol>';
     }
