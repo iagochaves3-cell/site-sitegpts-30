@@ -103,8 +103,8 @@ footer p{margin:0 0 6px}
   <p class="sub">Catálogo posológico pediátrico consultável. Dose por peso calculada para o paciente informado, com teto por tomada e diário, volume em mL, gotas e checagem reversa.</p>
   <div class="badges">
     <span class="badge v">v2 · 2026-11-10</span>
-    <span class="badge" id="b-reg">817 registros liberados</span>
-    <span class="badge" id="b-med">436 medicamentos</span>
+    <span class="badge" id="b-reg">912 registros liberados</span>
+    <span class="badge" id="b-med">486 medicamentos</span>
     <span class="badge w">offline · sem dependências</span>
   </div>
 </header>
@@ -182,7 +182,7 @@ footer p{margin:0 0 6px}
   <summary>Sobre este catálogo, limites e rastreabilidade</summary>
   <ul class="tight muted" style="font-size:12.5px">
     <li><strong>Origem dos dados:</strong> <code>08_Receita_PED.zip</code> → <code>RECEITA PED DOSES.html</code>. Os 1.007 registros estavam comprimidos no próprio HTML (base64 + deflate); foram extraídos e hidratados pelo mapa da função <code>hydrateCatalog()</code> do arquivo original.</li>
-    <li><strong>Cobertura:</strong> 1.007 registros no catálogo; 817 com status <em>liberado</em>; 189 <em>pendente</em> e 1 <em>retirado</em> — os não liberados <strong>não</strong> são exibidos aqui.</li>
+    <li><strong>Cobertura:</strong> 1.007 registros no catálogo; 817 com status <em>liberado</em>; 189 <em>pendente</em> e 1 <em>retirado</em> — os não liberados <strong>não</strong> são exibidos aqui. Somam-se os registros do Receita PED v11 (pacote de 06/11/2026 e Folha de Parada), parte deles com quádrupla checagem pendente, indicada na ficha. O total atual aparece nos contadores do topo.</li>
     <li><strong>Cálculo:</strong> aplica dose por kg ao peso e trava no teto por tomada quando informado. Converte para mL pela concentração real da apresentação. Converte para gotas quando há fator gotas/mL. Recalcula a dose a partir do volume para checagem reversa.</li>
     <li><strong>Não inferido:</strong> quando peso mínimo, faixa etária, teto ou concentração não existem no registro, o campo aparece como <em>não estabelecido</em>. Nenhum valor é inventado.</li>
     <li><strong>Revisão declarada por registro:</strong> cada ficha mostra o status de quádrupla checagem (matemática, farmacêutica, clínica, reversa) gravado na fonte.</li>
@@ -207,10 +207,14 @@ footer p{margin:0 0 6px}
   var $ = function (id) { return document.getElementById(id); };
 
   /* ── utilidades ─────────────────────────────────────────────── */
+  var FMT = {};   // um formatador por número de casas, criado uma única vez
   function fmt(v, dec) {
     if (typeof v !== 'number' || !isFinite(v)) { return '—'; }
     if (dec === undefined) { dec = 2; }
-    return new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: dec }).format(v);
+    if (!FMT[dec]) {
+      FMT[dec] = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: dec });
+    }
+    return FMT[dec].format(v);
   }
   function num(el) {
     var t = el.value.trim();
@@ -468,6 +472,19 @@ footer p{margin:0 0 6px}
   var termo = '';
   var selecionado = null;
 
+  /* ── contadores do cabeçalho ────────────────────────────────── */
+  // Contados nos dados embutidos, para acompanharem o catálogo quando ele cresce.
+  function contadores() {
+    var vistos = Object.create(null);
+    var medicamentos = 0;
+    for (var k = 0; k < CAT.length; k++) {
+      var nome = CAT[k].pa || '';
+      if (!vistos[nome]) { vistos[nome] = true; medicamentos++; }
+    }
+    $('b-reg').textContent = CAT.length + ' registros liberados';
+    $('b-med').textContent = medicamentos + ' medicamentos';
+  }
+
   /* ── lista ──────────────────────────────────────────────────── */
   function filtrar() {
     var t = norm(termo);
@@ -489,9 +506,22 @@ footer p{margin:0 0 6px}
         if (r.ix !== null && r.ix !== undefined && dias > r.ix) { continue; }
       }
       out.push(r);
-      if (out.length >= 200) { break; }
     }
     return out;
+  }
+
+  // Seleção: troca só a marca da linha. Com todos os registros na lista,
+  // redesenhá-la inteira a cada toque atrasaria a resposta.
+  function marcarSelecionado(botao) {
+    var anterior = $('lista').querySelector('.item[aria-current="true"]');
+    if (anterior) { anterior.setAttribute('aria-current', 'false'); }
+    botao.setAttribute('aria-current', 'true');
+  }
+
+  // Busca, via ou idade mudaram: a lista recomeça do topo.
+  function refiltrar() {
+    desenharLista();
+    $('lista').scrollTop = 0;
   }
 
   function desenharLista() {
@@ -512,9 +542,9 @@ footer p{margin:0 0 6px}
         '<span><span class="nm">' + esc(r.pa) + '</span>' +
         '<span class="dos">' + esc(dose) + ' · ' + esc(r.vi || '') + '</span></span>' +
         '<span class="tag">' + esc(r.us || '') + '</span>';
-      (function (reg) {
-        b.addEventListener('click', function () { selecionado = reg; desenharLista(); desenharDetalhe(); });
-      })(r);
+      (function (reg, botao) {
+        botao.addEventListener('click', function () { selecionado = reg; marcarSelecionado(botao); desenharDetalhe(); });
+      })(r, b);
       frag.appendChild(b);
     }
     box.innerHTML = '';
@@ -523,8 +553,7 @@ footer p{margin:0 0 6px}
     } else {
       box.appendChild(frag);
     }
-    $('contagem').textContent = res.length + ' de ' + CAT.length + ' registros liberados' +
-      (res.length >= 200 ? ' (mostrando os 200 primeiros)' : '');
+    $('contagem').textContent = res.length + ' de ' + CAT.length + ' registros liberados';
   }
 
   /* ── detalhe ────────────────────────────────────────────────── */
@@ -909,7 +938,7 @@ footer p{margin:0 0 6px}
     $('busca').addEventListener('input', function (e) {
       clearTimeout(timer);
       var v = e.target.value;
-      timer = setTimeout(function () { termo = v; desenharLista(); }, 140);
+      timer = setTimeout(function () { termo = v; refiltrar(); }, 140);
     });
 
     document.querySelectorAll('[data-via]').forEach(function (b) {
@@ -918,7 +947,7 @@ footer p{margin:0 0 6px}
         document.querySelectorAll('[data-via]').forEach(function (x) {
           x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
         });
-        desenharLista();
+        refiltrar();
       });
     });
 
@@ -931,11 +960,12 @@ footer p{margin:0 0 6px}
       if (selecionado) { desenharDetalhe(); }
     });
 
-    $('idade').addEventListener('change', desenharLista);
+    $('idade').addEventListener('change', refiltrar);
   }
 
   function init() {
     bind();
+    contadores();
     desenharLista();
     var st = autoteste();
     if (st.ok !== st.total) {
